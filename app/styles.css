@@ -1,194 +1,52 @@
-hr {
-  display: block;
-  height: 1px;
-  border: 0;
-  border-top: 1px solid #ccc;
-  margin: 1em 0;
-  padding: 0;
+* { box-sizing: border-box; }
+html { background: #f3f5f8; font: 100%/1.65 system-ui, sans-serif; color: #1c3041; }
+body { margin: 0 auto; width: min(94%, 57rem); }
+a { color: #164e79; font-weight: 600; text-decoration-thickness: .075em; text-underline-offset: .22em; padding-block: .4rem; overflow-wrap: anywhere; }
+a:hover { color: #912d16; }
+:focus-visible { outline: 3px solid #9a351d; outline-offset: 3px; }
+header, footer, nav, .social { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem 1.15rem; }
+header, footer { padding-block: .8rem; justify-content: space-between; }
+.brand { font-size: 1.1rem; text-decoration: none; color: #192f42; }
+nav a, footer a, .social { min-height: 44px; display: inline-flex; align-items: center; }
+section { margin-bottom: 1.4rem; scroll-margin: 1rem; padding: clamp(1.2rem,4vw,2.7rem); background: white; border-radius: .75rem; border: 1px solid #d5dfe6; }
+#about { border-top: 5px solid #165984; }
+h1, h2, h3 { margin: 0 0 .45em; line-height: 1.15; letter-spacing: -.025em; overflow-wrap: anywhere; color: #122e46; }
+h1 { font-size: clamp(2.35rem,6.8vw,4.2rem); margin: 0; }
+h2 { font-size: clamp(1.85rem,4vw,2.6rem); }
+h3 { font-size: clamp(1.18rem,2.5vw,1.35rem); }
+p, ul { margin-block: .5rem; }
+li + li { margin-top: .8rem; }
+.profession { font-size: 1.18rem; font-weight: 600; color: #1a597a; }
+.subtitle { margin-block: .3rem; font-weight: 550; color: #315370; }
+.mui-row { display: flex; flex-wrap: wrap; gap: .7rem 1.4rem; align-items: center; margin-top: 1rem; }
+#about .mui-row { margin-top: 0; }
+#about .mui-row .mui-row { margin-top: .8rem; }
+.mui-col-md-1 { flex: 0 1 auto; }
+.mui-col-md-2, .mui-col-md-3 { flex: 0 1 5.5rem; }
+#about .mui-col-md-3 { flex-basis: 9rem; }
+.mui-col-md-4 { flex: 1 1 10rem; }
+.mui-col-md-6, .mui-col-md-9 { flex: 1 1 18rem; min-width: 0; }
+.mui-col-md-12 { flex: 1 1 100%; }
+.mui--text-caption { color: #364d5d; }
+img { display: block; max-width: 100%; height: auto; }
+.mdl-card__media { margin: 1.25rem 0 1.75rem; }
+.mdl-card__media img { width: 100%; border-radius: .4rem; }
+#about .mui-col-md-3 img { object-fit: cover; border-radius: 50%; aspect-ratio: 1; }
+.social { gap: .5rem; }
+.social img { object-fit: contain; }
+.mui-row:has(.mui-col-md-3) + .mui-row:not(:last-child) { padding-bottom: 1.25rem; border-bottom: 1px solid #d8e2eb; }
+@media (max-width: 35rem) {
+  nav { gap: 1rem; font-size: .9rem; }
+  header { gap: .1rem; }
+  .mui-col-md-3 img, .mui-col-md-2 img { max-height: 4.5rem; object-fit: contain; }
+  #about .mui-col-md-3 img { max-height: 6rem; width: 6rem; }
+  .mui-col-md-4 { flex-basis: 100%; }
 }
-.mdl-card{
-  min-height: auto;
+@media print {
+  header, footer, .mdl-card__media { display: none; }
+  html { background: white; font-size: 11pt; }
+  body { width: auto; }
+  section { border: 0; padding: 0; }
+  h2, h3 { break-after: avoid; }
+  .mui-row { break-inside: avoid; }
 }
-.mui-row{
-  padding-top: 0.5em;
-  padding-bottom: 0.5em;
-}
-.roundedImage{
-  overflow:hidden;
-  -webkit-border-radius:50px;
-  -moz-border-radius:50px;
-  border-radius:50px;
-  width:90px;
-  height:90px;
-}
-
-.portfolio-header {
-  position: relative;
-  background-color: white;
-}
-
-.portfolio-header .mdl-layout__header-row {
-  padding: 0;
-  -webkit-justify-content: center;
-      -ms-flex-pack: center;
-          justify-content: center;
-}
-
-.mdl-layout__title {
-  font-size: 14px;
-  text-align: center;
-  font-weight: 300;
-}
-
-.is-compact .mdl-layout__title span {
-  display: none;
-}
-
-.portfolio-logo-row {
-  min-height: 200px;
-}
-
-.is-compact .portfolio-logo-row {
-  min-height: auto;
-}
-
-.portfolio-logo {
-  background: url(images/photo_profil.png) 50% no-repeat;
-  background-size: cover;
-  height: 150px;
-  width: 150px;
-  margin: auto auto 10px;
-}
-
-.is-compact .portfolio-logo {
-  height: 50px;
-  width: 50px;
-  margin-top: 7px;
-}
-
-.portfolio-navigation-row {
-  background-color: rgba(0, 0, 0, 0.08);
-  text-transform: uppercase;
-  height: 45px;
-}
-
-.portfolio-navigation-row  .mdl-navigation {
-  text-align: center;
-  max-width: 900px;
-  width: 100%;
-}
-
-.portfolio-navigation-row .mdl-navigation__link {
-  -webkit-flex: 1;
-      -ms-flex: 1;
-          flex: 1;
-  line-height: 42px;
-}
-
-.portfolio-header .mdl-layout__drawer-button {
-    background-color: rgba(197, 197, 197, 0.44);
-}
-
-.portfolio-navigation-row .is-active {
-  position: relative;
-  font-weight: bold;
-}
-
-.portfolio-navigation-row .is-active:after {
-  content: "";
-  width: 70%;
-  height: 2px;
-  display: block;
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  background-color: rgb(255,64,129);
-  left: 15%;
-}
-
-.portfolio-card .mdl-card__title {
-  padding-bottom: 0;
-}
-
-.portfolio-blog-card-full-bg {
-  background: url(images/example-blog03.jpg) center / cover;
-}
-
-.portfolio-blog-card-event-bg {
-  background: url(images/example-blog05.jpg) center / cover;
-}
-
-.portfolio-blog-card-strip-bg {
-  background: url(images/example-blog06.jpg) center / cover;
-}
-
-.portfolio-blog-card-compact .mdl-card__title {
-  padding-bottom: 0;
-}
-
-.portfolio-blog-card-bg > .mdl-card__actions {
-  height: 52px;
-  padding: 16px;
-  background: rgba(0, 0, 0, 0.2);
-}
-
-img.article-image {
-  width: 100%;
-  height: auto;
-}
-
-.portfolio-max-width {
-  max-width: 750px;
-  margin: auto;
-}
-
-.portfolio-copy {
-  max-width: 700px;
-}
-
-.no-padding {
-  padding: 0;
-}
-
-.no-left-padding{
-  padding-left: 0;
-}
-
-.no-bottom-padding {
-  padding-bottom: 0;
-}
-
-.padding-top {
-  padding: 10px 0 0;
-}
-
-.portfolio-share-btn {
-  position: relative;
-  float: right;
-  top: -4px;
-}
-
-.demo-card-event > .mdl-card__actions {
-    -webkit-align-items: center;
-        -ms-flex-align: center;
-            align-items: center;
-    box-sizing: border-box;
-    display: -webkit-flex;
-    display: -ms-flexbox;
-    display: flex;
-}
-
-.portfolio-contact .mdl-textfield {
-  width: 100%;
-}
-
-.portfolio-contact form {
-  max-width: 550px;
-  margin: auto;
-}
-
-footer {
-  background-image: url(images/footer-background.png);
-  background-size: cover;
-}
-
