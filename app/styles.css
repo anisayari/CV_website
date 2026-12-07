@@ -50,3 +50,4 @@ img { display: block; max-width: 100%; height: auto; }
   h2, h3 { break-after: avoid; }
   .mui-row { break-inside: avoid; }
 }
+@media print { @page { size: A4; margin: 14mm; } img, h1, h2, h3 { break-inside: avoid; } h1, h2, h3 { break-after: avoid-page; } }
