@@ -29,3 +29,29 @@ test('a new source file stays private and an unexpected output fails closed', t 
   assert.throws(() => exportSite(source, dest), /Unexpected public entry/)
   assert.equal(fs.readFileSync(path.join(dest, 'private.txt'), 'utf8'), 'foreign')
 })
+
+test('all local assets and responsive candidates are exported and used', () => {
+  const page = fs.readFileSync(path.join(__dirname, 'app', 'index.html'), 'utf8')
+  const assets = new Set(['index.html'])
+  for (const [, url] of page.matchAll(/\b(?:src|href)="([^"]+)"/g)) {
+    if (!url.startsWith('#') && !url.startsWith('https://')) assets.add(url)
+  }
+  for (const [, candidates] of page.matchAll(/\bsrcset="([^"]+)"/g)) {
+    for (const item of candidates.split(',')) assets.add(item.trim().split(/\s+/)[0])
+  }
+  assert.deepEqual(assets, new Set(files))
+  for (const [image] of page.matchAll(/<img\b[^>]*>/g)) {
+    assert.match(image, /\balt="[^"]*"/)
+    assert.match(image, /\bwidth="[1-9]\d*"/)
+    assert.match(image, /\bheight="[1-9]\d*"/)
+  }
+})
+
+test('in-page links have unambiguous destinations, including keyboard navigation', () => {
+  const page = fs.readFileSync(path.join(__dirname, 'app', 'index.html'), 'utf8')
+  const ids = [...page.matchAll(/\bid="([^"]+)"/g)].map(match => match[1])
+  assert.equal(new Set(ids).size, ids.length)
+  const links = [...page.matchAll(/\bhref="#([^"]*)"/g)].map(match => match[1])
+  assert.equal(links[0], 'resume')
+  for (const id of links) assert.ok(ids.includes(id), 'Missing destination #' + id)
+})

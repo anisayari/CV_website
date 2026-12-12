@@ -2,6 +2,8 @@
 html { background: #f3f5f8; font: 100%/1.65 system-ui, sans-serif; color: #1c3041; }
 body { margin: 0 auto; width: min(94%, 57rem); }
 a { color: #164e79; font-weight: 600; text-decoration-thickness: .075em; text-underline-offset: .22em; padding-block: .4rem; overflow-wrap: anywhere; }
+.skip { position: absolute; top: .5rem; left: .5rem; background: white; padding: .6rem 1rem; }
+.skip:not(:focus) { clip-path: inset(50%); }
 a:hover { color: #912d16; }
 :focus-visible { outline: 3px solid #9a351d; outline-offset: 3px; }
 header, footer, nav, .social { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem 1.15rem; }
@@ -43,7 +45,7 @@ img { display: block; max-width: 100%; height: auto; }
   .mui-col-md-4 { flex-basis: 100%; }
 }
 @media print {
-  header, footer, .mdl-card__media { display: none; }
+  .skip, header, footer, .mdl-card__media { display: none; }
   html { background: white; font-size: 11pt; }
   body { width: auto; }
   section { border: 0; padding: 0; }
