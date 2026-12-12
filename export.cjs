@@ -24,12 +24,55 @@ function exportSite(source = path.join(__dirname, 'app'), output = path.join(__d
     }
   }
   check(output)
-  for (const [name, bytes] of entries) {
+  const changes = entries.filter(([name, bytes]) => {
     const file = path.join(output, name)
-    fs.mkdirSync(path.dirname(file), { recursive: true })
-    fs.writeFileSync(file, bytes)
+    return !fs.existsSync(file) || !bytes.equals(fs.readFileSync(file))
+  })
+  if (!changes.length) return
+
+  // Keep incomplete writes and recovery copies outside the hosting root.
+  const stage = fs.mkdtempSync(path.join(path.dirname(path.resolve(output)), '.resume-export-'))
+  const replaced = []
+  let keepBackups = false
+  try {
+    const prepared = changes.map(([name, bytes]) => {
+      const file = path.join(output, name)
+      const pending = path.join(stage, 'next', name)
+      fs.mkdirSync(path.dirname(pending), { recursive: true })
+      const backup = fs.existsSync(file) ? path.join(stage, 'previous', name) : null
+      const mode = backup ? fs.statSync(file).mode & 0o777 : 0o666
+      fs.writeFileSync(pending, bytes, { mode })
+      if (backup) {
+        fs.mkdirSync(path.dirname(backup), { recursive: true })
+        fs.copyFileSync(file, backup)
+      }
+      return { file, pending, backup }
+    })
+    check(output)
+    for (const entry of prepared) {
+      fs.mkdirSync(path.dirname(entry.file), { recursive: true })
+      fs.renameSync(entry.pending, entry.file)
+      replaced.push(entry)
+    }
+    check(output)
+  } catch (error) {
+    const failures = []
+    for (const { file, backup } of replaced.reverse()) {
+      try {
+        if (backup) fs.renameSync(backup, file)
+        else fs.unlinkSync(file)
+      } catch (failure) {
+        failures.push(failure)
+      }
+    }
+    if (failures.length) {
+      keepBackups = true
+      throw new AggregateError([error, ...failures], 'Export recovery incomplete. Backups retained in ' + stage)
+    }
+    throw error
+  } finally {
+    if (!keepBackups) fs.rmSync(stage, { recursive: true, force: true })
   }
-  check(output)
 }
 if (require.main === module) exportSite()
 module.exports = exportSite

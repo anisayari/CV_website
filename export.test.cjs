@@ -55,3 +55,77 @@ test('in-page links have unambiguous destinations, including keyboard navigation
   assert.equal(links[0], 'resume')
   for (const id of links) assert.ok(ids.includes(id), 'Missing destination #' + id)
 })
+
+function fixture(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'resume-export-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const source = path.join(root, 'app')
+  const dest = path.join(root, 'site')
+  for (const file of files) {
+    fs.mkdirSync(path.dirname(path.join(source, file)), { recursive: true })
+    fs.writeFileSync(path.join(source, file), 'previous')
+  }
+  exportSite(source, dest)
+  return { root, source, dest }
+}
+
+test('a failed stylesheet write leaves the previous complete site readable', t => {
+  const { root, source, dest } = fixture(t)
+  for (const file of ['index.html', 'styles.css']) fs.writeFileSync(path.join(source, file), 'new')
+  const write = fs.writeFileSync
+  t.mock.method(fs, 'writeFileSync', (file, bytes, ...options) => {
+    if (path.basename(file) === 'styles.css') {
+      write(file, 'partial', ...options)
+      throw new Error('simulated disk full')
+    }
+    write(file, bytes, ...options)
+  })
+  assert.throws(() => exportSite(source, dest), /disk full/)
+  for (const file of files) assert.equal(fs.readFileSync(path.join(dest, file), 'utf8'), 'previous')
+  assert.deepEqual(fs.readdirSync(root).sort(), ['app', 'site'])
+})
+
+test('interrupted replacement restores old files and removes only newly exported ones', t => {
+  const { source, dest } = fixture(t)
+  fs.unlinkSync(path.join(dest, 'index.html'))
+  for (const file of files) fs.writeFileSync(path.join(source, file), 'updated')
+  const rename = fs.renameSync
+  let interrupted = false
+  t.mock.method(fs, 'renameSync', (from, to) => {
+    if (!interrupted && to === path.join(dest, files[2])) {
+      interrupted = true
+      throw new Error('simulated replacement failure')
+    }
+    rename(from, to)
+  })
+  assert.throws(() => exportSite(source, dest), /replacement failure/)
+  assert.equal(fs.existsSync(path.join(dest, 'index.html')), false)
+  for (const file of files.slice(1)) assert.equal(fs.readFileSync(path.join(dest, file), 'utf8'), 'previous')
+  exportSite(source, dest)
+  for (const file of files) assert.equal(fs.readFileSync(path.join(dest, file), 'utf8'), 'updated')
+})
+
+test('repeating an export leaves identical files untouched', t => {
+  const { source, dest } = fixture(t)
+  const write = t.mock.method(fs, 'writeFileSync')
+  exportSite(source, dest)
+  assert.equal(write.mock.callCount(), 0)
+})
+
+test('if recovery itself fails, retain the previous version outside the public directory', t => {
+  const { root, source, dest } = fixture(t)
+  for (const file of ['index.html', 'styles.css']) fs.writeFileSync(path.join(source, file), 'new')
+  const rename = fs.renameSync
+  let calls = 0
+  t.mock.method(fs, 'renameSync', (from, to) => {
+    if (++calls > 1) throw new Error('simulated unavailable directory')
+    rename(from, to)
+  })
+  assert.throws(() => exportSite(source, dest), error =>
+    error instanceof AggregateError && error.errors.length === 2 && error.message.includes(root)
+  )
+  const stage = fs.readdirSync(root).find(file => file.startsWith('.resume-export-'))
+  assert.ok(stage)
+  assert.equal(fs.readFileSync(path.join(root, stage, 'previous/index.html'), 'utf8'), 'previous')
+  assert.equal(fs.readdirSync(dest).some(file => file.startsWith('.')), false)
+})

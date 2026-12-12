@@ -1,6 +1,6 @@
 * { box-sizing: border-box; }
 html { background: #f3f5f8; font: 100%/1.65 system-ui, sans-serif; color: #1c3041; }
-body { margin: 0 auto; width: min(94%, 57rem); }
+body { margin: 0 auto; width: min(94%, 57rem); overflow-wrap: anywhere; }
 a { color: #164e79; font-weight: 600; text-decoration-thickness: .075em; text-underline-offset: .22em; padding-block: .4rem; overflow-wrap: anywhere; }
 .skip { position: absolute; top: .5rem; left: .5rem; background: white; padding: .6rem 1rem; }
 .skip:not(:focus) { clip-path: inset(50%); }
@@ -30,6 +30,8 @@ li + li { margin-top: .8rem; }
 .mui-col-md-6, .mui-col-md-9 { flex: 1 1 18rem; min-width: 0; }
 .mui-col-md-12 { flex: 1 1 100%; }
 .mui--text-caption { color: #364d5d; }
+/* Keep adjacent lines of inline links from covering one another. */
+.mui--text-caption a { padding-block: .08em; }
 img { display: block; max-width: 100%; height: auto; }
 .mdl-card__media { margin: 1.25rem 0 1.75rem; }
 .mdl-card__media img { width: 100%; border-radius: .4rem; }
